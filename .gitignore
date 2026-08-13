@@ -1,42 +1,49 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# Archivos grandes / modelos de IA
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+*.iso
+*.bin
+*.onnx
+*.pt
+*.pth
+*.h5
+*.pkl
+*.joblib
 
-# Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
+# Imágenes y videos de pruebas
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# Fotos/datos generados
+/uploads/
+/images/
+/fotos/
+/dataset/
+/datasets/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Angular
+.angular/
 
 # Node
-/node_modules
-npm-debug.log
-yarn-error.log
-
-# IDEs and editors
-.idea/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
-
-# Visual Studio Code
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-.history/*
-
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-
-# System files
-.DS_Store
-Thumbs.db
+node_modules/
