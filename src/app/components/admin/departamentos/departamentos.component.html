@@ -1,0 +1,136 @@
+<div class="page-container">
+  <!-- Header con título y botón de acción -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Gestión de Departamentos</h1>
+      <p class="page-description">Administra los departamentos académicos de la institución</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" (click)="abrirFormulario()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Nuevo Departamento
+      </button>
+    </div>
+  </div>
+
+  <!-- Formulario para crear (toggle) -->
+  <div class="card form-card" *ngIf="mostrarFormulario">
+    <div class="card-header">
+      <h3>📝 Crear Nuevo Departamento</h3>
+      <button class="btn-close" (click)="cerrarFormulario()">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nombre del departamento</label>
+        <input
+          [(ngModel)]="nuevoDepartamento.nombre"
+          placeholder="Ej: Ciencias de la Computación"
+          class="form-control"
+        >
+      </div>
+      <div class="form-group">
+        <label>Descripción</label>
+        <input
+          [(ngModel)]="nuevoDepartamento.descripcion"
+          placeholder="Descripción del departamento"
+          class="form-control"
+        >
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" (click)="crearDepartamento()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 14.66V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5.34"/>
+            <polygon points="18 2 22 6 12 16 8 16 8 12 18 2"/>
+          </svg>
+          Crear
+        </button>
+        <button class="btn-cancel" (click)="cerrarFormulario()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de departamentos -->
+  <div class="card">
+    <div class="card-header">
+      <h3>📋 Departamentos</h3>
+      <span class="card-badge">{{ departamentos.length }}</span>
+    </div>
+
+    <div *ngIf="loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Cargando departamentos...</p>
+    </div>
+
+    <div *ngIf="!loading && departamentos.length === 0" class="empty-state">
+      <span class="empty-icon">🏛️</span>
+      <p>No hay departamentos creados</p>
+      <span class="empty-sub">Haz clic en "Nuevo Departamento" para comenzar</span>
+    </div>
+
+    <!-- Lista de items -->
+    <div class="list-container">
+      <div *ngFor="let depto of departamentos" class="list-item" [class.editing]="editando?._id === depto._id">
+        <!-- Modo visualización -->
+        <div *ngIf="editando?._id !== depto._id" class="item-content">
+          <div class="item-info">
+            <div class="item-icon">🏛️</div>
+            <div class="item-details">
+              <strong>{{ depto.nombre }}</strong>
+              <span class="desc">{{ depto.descripcion || 'Sin descripción' }}</span>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="btn-edit" (click)="editarDepartamento(depto)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+              Editar
+            </button>
+            <button class="btn-delete" (click)="eliminarDepartamento(depto._id)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+              Eliminar
+            </button>
+          </div>
+        </div>
+
+        <!-- Modo edición -->
+        <div *ngIf="editando?._id === depto._id" class="item-edit">
+          <div class="edit-fields">
+            <div class="form-group">
+              <label>Nombre</label>
+              <input [(ngModel)]="editando.nombre" class="form-control" placeholder="Nombre">
+            </div>
+            <div class="form-group">
+              <label>Descripción</label>
+              <input [(ngModel)]="editando.descripcion" class="form-control" placeholder="Descripción">
+            </div>
+          </div>
+          <div class="edit-actions">
+            <button class="btn-save" (click)="actualizarDepartamento()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                <polyline points="17 21 17 13 7 13 7 21"/>
+                <polyline points="7 3 7 8 15 8"/>
+              </svg>
+              Guardar
+            </button>
+            <button class="btn-cancel" (click)="cancelarEdicion()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

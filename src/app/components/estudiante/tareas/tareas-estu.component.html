@@ -1,0 +1,130 @@
+<div class="page-container">
+  <!-- Header con título y descripción -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Mis Tareas</h1>
+      <p class="page-description">Aquí puedes ver todas las tareas disponibles</p>
+    </div>
+    <div class="header-right">
+      <div class="header-info-group">
+        <div class="header-date">
+          <span class="date-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </span>
+          <span class="date-text">{{ fechaActual }}</span>
+        </div>
+        <div class="header-notifications" [routerLink]="'/estudiante/tareas'">
+          <span class="notif-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+          </span>
+          <span class="notif-badge">{{ getNotificaciones() }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estados de carga y vacío -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Cargando tareas...</p>
+  </div>
+
+  <div *ngIf="!loading && tareas.length === 0" class="empty-state">
+    <span class="empty-icon">📝</span>
+    <p>No hay tareas disponibles en este momento</p>
+    <span class="empty-sub">Revisa más tarde, tu docente publicará nuevas tareas</span>
+  </div>
+
+  <!-- Lista de tareas -->
+  <div *ngIf="!loading && tareas.length > 0" class="tareas-grid">
+    <div *ngFor="let tarea of tareas" class="card tarea-card" [class.vencida]="isVencida(tarea.fechaLimite)">
+      <div class="tarea-header">
+        <div class="tarea-titulo">
+          <span class="tarea-icon">📄</span>
+          <h3>{{ tarea.titulo }}</h3>
+        </div>
+        <span class="badge" [class.activa]="tarea.activa" [class.inactiva]="!tarea.activa">
+          {{ tarea.activa ? '✅ Activa' : '⏸️ Inactiva' }}
+        </span>
+      </div>
+
+      <div class="tarea-info">
+        <div class="info-item">
+          <span class="info-label">📚 Asignatura</span>
+          <span class="info-value">{{ tarea.asignaturaId?.nombre || 'Sin asignatura' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">📅 Fecha límite</span>
+          <span class="info-value" [class.vencida]="isVencida(tarea.fechaLimite)">
+            {{ tarea.fechaLimite | date:'dd/MM/yyyy' }}
+            <span *ngIf="isVencida(tarea.fechaLimite)" class="vencida-label">⚠️ Vencida</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="tarea-descripcion" *ngIf="tarea.descripcion">
+        <p>{{ tarea.descripcion }}</p>
+      </div>
+
+      <div class="tarea-footer">
+        <div class="tarea-estado">
+          <span *ngIf="tarea.entregada && tarea.calificada" class="estado-entregado">
+            ✅ Ya fue calificada
+          </span>
+          <span *ngIf="tarea.entregada && !tarea.calificada" class="estado-pendiente">
+            ⏳ Entregada, esperando calificación
+          </span>
+          <span *ngIf="!tarea.entregada && tarea.activa && !isVencida(tarea.fechaLimite)" class="estado-pendiente">
+            ⏳ Pendiente de entrega
+          </span>
+          <span *ngIf="!tarea.entregada && (!tarea.activa || isVencida(tarea.fechaLimite))" class="estado-no-disponible">
+            ⛔ No disponible
+          </span>
+        </div>
+
+        <div class="tarea-acciones">
+          <button
+            *ngIf="tarea.entregada && !tarea.calificada"
+            class="btn-eliminar"
+            (click)="eliminarEntrega(tarea)"
+            [disabled]="eliminandoId === tarea.entregaId">
+            <span *ngIf="eliminandoId !== tarea.entregaId">🗑️ Eliminar entrega</span>
+            <span *ngIf="eliminandoId === tarea.entregaId">Eliminando...</span>
+          </button>
+
+          <button class="btn-primary" (click)="verDetalle(tarea._id)" [disabled]="!tarea.activa || isVencida(tarea.fechaLimite)">
+            <span *ngIf="tarea.entregada">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              Ver Detalle
+            </span>
+            <span *ngIf="!tarea.entregada && tarea.activa && !isVencida(tarea.fechaLimite)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+              Entregar Tarea
+            </span>
+            <span *ngIf="!tarea.entregada && (!tarea.activa || isVencida(tarea.fechaLimite))">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              No disponible
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,643 @@
+<div class="page-container">
+  <!-- Header con título y botón de acción -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Gestión de Tareas</h1>
+      <p class="page-description">Crea y administra las tareas de tus asignaturas</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" (click)="abrirFormulario()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Nueva Tarea
+      </button>
+    </div>
+  </div>
+
+  <!-- Formulario para crear (toggle) -->
+  <div class="card form-card" *ngIf="mostrarFormulario">
+    <div class="card-header">
+      <h3>📝 Crear Nueva Tarea</h3>
+      <button class="btn-close" (click)="cerrarFormulario()">✕</button>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Título de la tarea</label>
+        <input
+          [(ngModel)]="nuevaTarea.titulo"
+          placeholder="Ej: Resumen del Capítulo 1"
+          class="form-control"
+        >
+      </div>
+      <div class="form-group">
+        <label>Asignatura</label>
+        <select [(ngModel)]="nuevaTarea.asignaturaId" class="form-control">
+          <option value="">Seleccionar asignatura...</option>
+          <option *ngFor="let a of asignaturas" [value]="a._id">
+            {{ a.nombre }}
+          </option>
+        </select>
+        <small *ngIf="asignaturas.length === 0" class="hint-warning">
+          ⚠️ No tienes asignaturas asignadas. Contacta al administrador.
+        </small>
+      </div>
+      <div class="form-group">
+        <label>Fecha límite</label>
+        <input
+          [(ngModel)]="nuevaTarea.fechaLimite"
+          type="date"
+          class="form-control"
+        >
+      </div>
+    </div>
+
+    <!-- ===== NUEVO: OBJETIVOS ===== -->
+    <div class="form-row" style="margin-top: 10px;">
+      <div class="form-group" style="grid-column: 1 / -1;">
+        <label>Objetivos de la tarea</label>
+        <textarea
+          [(ngModel)]="nuevaTarea.objetivos"
+          placeholder="¿Qué se busca que el estudiante logre con esta tarea?"
+          class="form-control textarea"
+          rows="2"
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- ===== NUEVO: INSTRUCCIONES ===== -->
+    <div class="form-row" style="margin-top: 10px;">
+      <div class="form-group" style="grid-column: 1 / -1;">
+        <label>Instrucciones para el estudiante</label>
+        <textarea
+          [(ngModel)]="nuevaTarea.instrucciones"
+          placeholder="Ej: Resume en máximo 300 palabras, usa tus propias palabras, etc."
+          class="form-control textarea"
+          rows="2"
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- ===== NUEVO: DOCUMENTO FUENTE ===== -->
+    <div class="form-row" style="margin-top: 10px;">
+      <div class="form-group" style="grid-column: 1 / -1;">
+        <label>Documento fuente (opcional)</label>
+        <input type="file" accept=".pdf,.doc,.docx" (change)="onDocumentoFuenteSelected($event)" class="form-control">
+        <small *ngIf="documentoFuenteArchivo">📎 {{ documentoFuenteArchivo.name }}</small>
+      </div>
+    </div>
+
+    <div class="form-row" style="margin-top: 10px;">
+      <div class="form-group" style="grid-column: 1 / -1;">
+        <label>Texto original a resumir</label>
+        <textarea
+          [(ngModel)]="nuevaTarea.textoOriginal"
+          placeholder="Escribe aquí el texto que los estudiantes deben resumir..."
+          class="form-control textarea"
+          rows="4"
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- SECCIÓN DE SUBIDA DE PDF / ZIP -->
+    <div class="pdf-section">
+      <div class="pdf-header">
+        <h4>📎 Subir desde PDF o ZIP</h4>
+        <span class="pdf-hint">Extrae los datos automáticamente (incluye tareas descargadas de Moodle en ZIP)</span>
+      </div>
+
+      <div class="pdf-upload-area"
+           [class.drag-over]="dragOver"
+           (dragover)="onDragOver($event)"
+           (dragleave)="onDragLeave($event)"
+           (drop)="onDrop($event)">
+
+        <label for="pdfUpload" class="pdf-label">
+          <span class="pdf-icon">📄</span>
+          <p *ngIf="!pdfArchivo">Arrastra un PDF o ZIP aquí o <strong>haz clic para seleccionar</strong></p>
+          <p *ngIf="pdfArchivo" class="pdf-nombre">📄 {{ pdfArchivo.name }}</p>
+          <small>{{ pdfArchivo ? (pdfArchivo.size / 1024 | number:'1.0-0') + ' KB' : 'PDF o ZIP hasta 10MB' }}</small>
+          <input
+            type="file"
+            id="pdfUpload"
+            accept=".pdf,.zip"
+            (change)="onFileSelected($event)"
+            style="display: none;"
+          >
+        </label>
+
+        <div *ngIf="pdfArchivo" class="pdf-actions">
+          <button class="btn-procesar-pdf" (click)="procesarPDF()" [disabled]="procesandoPDF">
+            <span *ngIf="!procesandoPDF">🔍 Analizar Archivo</span>
+            <span *ngIf="procesandoPDF" class="loading-pdf">
+              <span class="spinner-pdf"></span> Procesando...
+            </span>
+          </button>
+          <button class="btn-cancel" (click)="eliminarPDF()" style="margin-left: 8px;">
+            ✕ Quitar
+          </button>
+        </div>
+
+        <div *ngIf="mensajePDF" class="pdf-mensaje" [class.error]="mensajePDFError">
+          <span class="pdf-mensaje-icon">{{ mensajePDFError ? '❌' : '✅' }}</span>
+          {{ mensajePDF }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Rúbrica -->
+    <div class="rubrica-section">
+      <div class="rubrica-header">
+        <h4>📋 Rúbrica de Evaluación</h4>
+        <span class="rubrica-badge">{{ nuevaTarea.rubrica.criterios.length }} criterios</span>
+      </div>
+
+      <div *ngFor="let criterio of nuevaTarea.rubrica.criterios; let i = index" class="criterio-row">
+        <div class="criterio-field">
+          <label>Criterio</label>
+          <input
+            [(ngModel)]="criterio.nombre"
+            placeholder="Nombre del criterio"
+            class="form-control"
+          >
+        </div>
+        <div class="criterio-field criterio-porcentaje">
+          <label>%</label>
+          <input
+            [(ngModel)]="criterio.porcentaje"
+            placeholder="%"
+            type="number"
+            class="form-control"
+          >
+        </div>
+        <div class="criterio-field criterio-descripcion">
+          <label>Descripción</label>
+          <input
+            [(ngModel)]="criterio.descripcion"
+            placeholder="Descripción del criterio"
+            class="form-control"
+          >
+        </div>
+        <button class="btn-delete-criterio" (click)="eliminarCriterio(i)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <button class="btn-secondary" (click)="agregarCriterio()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Agregar Criterio
+      </button>
+    </div>
+
+    <div class="form-actions" style="margin-top: 15px;">
+      <button class="btn-primary" (click)="crearTarea()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 14.66V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5.34"/>
+          <polygon points="18 2 22 6 12 16 8 16 8 12 18 2"/>
+        </svg>
+        Crear Tarea
+      </button>
+      <button class="btn-cancel" (click)="cerrarFormulario()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+  <!-- Lista de tareas -->
+  <div class="card">
+    <div class="card-header">
+      <h3>📋 Tareas</h3>
+      <span class="card-badge">{{ tareasFiltradas.length }}</span>
+    </div>
+
+    <!-- BUSCADOR -->
+    <div class="buscador-container">
+      <div class="buscador">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="text"
+          class="form-control buscador-input"
+          [(ngModel)]="busqueda"
+          (input)="filtrarTareas()"
+          placeholder="🔍 Buscar tarea por título, asignatura o texto..."
+        >
+        <button *ngIf="busqueda" class="btn-clear" (click)="busqueda = ''; filtrarTareas()">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Cargando tareas...</p>
+    </div>
+
+    <div *ngIf="!loading && tareasFiltradas.length === 0 && !busqueda" class="empty-state">
+      <span class="empty-icon">📝</span>
+      <p>No hay tareas creadas</p>
+      <span class="empty-sub">Haz clic en "Nueva Tarea" para comenzar</span>
+    </div>
+
+    <div *ngIf="!loading && tareasFiltradas.length === 0 && busqueda" class="empty-state">
+      <span class="empty-icon">🔍</span>
+      <p>No hay tareas que coincidan con la búsqueda</p>
+      <span class="empty-sub">Prueba con otros términos</span>
+    </div>
+
+    <!-- Lista de items -->
+    <div class="list-container">
+      <div *ngFor="let item of tareasFiltradas"
+           class="list-item"
+           [class.editing]="editando?._id === item._id"
+           (click)="editando?._id !== item._id ? abrirModal(item) : null">
+        <!-- Modo visualización -->
+        <div *ngIf="editando?._id !== item._id" class="item-content">
+          <div class="item-info">
+            <div class="item-icon">📝</div>
+            <div class="item-details">
+              <strong>{{ item.titulo }}</strong>
+              <div class="item-meta">
+                <span class="badge" [class.activa]="item.activa" [class.inactiva]="!item.activa">
+                  {{ item.activa ? '✅ Activa' : '⏸️ Inactiva' }}
+                </span>
+                <span class="badge badge-asignatura">{{ item.asignaturaId?.nombre || 'Sin asignatura' }}</span>
+                <span class="desc">📅 {{ item.fechaLimite | date:'dd/MM/yyyy' }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="item-actions" (click)="$event.stopPropagation()">
+            <button class="btn-toggle" (click)="toggleActiva(item)">
+              {{ item.activa ? '⏸️ Desactivar' : '▶️ Activar' }}
+            </button>
+            <button class="btn-edit" (click)="editarTarea(item)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+              Editar
+            </button>
+            <button class="btn-delete" (click)="eliminarTarea(item._id)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+              Eliminar
+            </button>
+          </div>
+        </div>
+
+        <!-- Modo edición -->
+        <div *ngIf="editando?._id === item._id" class="item-edit" (click)="$event.stopPropagation()">
+          <div class="edit-fields">
+            <div class="form-group">
+              <label>Título</label>
+              <input [(ngModel)]="editando.titulo" class="form-control" placeholder="Título">
+            </div>
+            <div class="form-group">
+              <label>Asignatura</label>
+              <select [(ngModel)]="editando.asignaturaId" class="form-control">
+                <option *ngFor="let a of asignaturas" [value]="a._id">{{ a.nombre }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Fecha límite</label>
+              <input [(ngModel)]="editando.fechaLimite" type="date" class="form-control">
+            </div>
+            <!-- ===== NUEVO: OBJETIVOS EN EDICIÓN ===== -->
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Objetivos</label>
+              <textarea [(ngModel)]="editando.objetivos" class="form-control" rows="2"></textarea>
+            </div>
+            <!-- ===== NUEVO: INSTRUCCIONES EN EDICIÓN ===== -->
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Instrucciones</label>
+              <textarea [(ngModel)]="editando.instrucciones" class="form-control" rows="2"></textarea>
+            </div>
+            <!-- ===== NUEVO: DOCUMENTO FUENTE EN EDICIÓN ===== -->
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Documento fuente</label>
+              <div *ngIf="editando.documentoFuente?.nombre" class="hint-info">
+                📎 Actual: <a [href]="'http://localhost:3000' + editando.documentoFuente.archivoUrl" target="_blank">{{ editando.documentoFuente.nombre }}</a>
+              </div>
+              <input type="file" accept=".pdf,.doc,.docx" (change)="onDocumentoFuenteEditSelected($event)" class="form-control">
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Texto original</label>
+              <textarea [(ngModel)]="editando.textoOriginal" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="edit-actions">
+            <button class="btn-save" (click)="actualizarTarea()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                <polyline points="17 21 17 13 7 13 7 21"/>
+                <polyline points="7 3 7 8 15 8"/>
+              </svg>
+              Guardar
+            </button>
+            <button class="btn-cancel" (click)="cancelarEdicion()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL DE DETALLE ===== -->
+  <div *ngIf="modalAbierto" class="modal-overlay" (click)="cerrarModalFondo($event)">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2>📄 {{ tareaSeleccionada?.titulo }}</h2>
+        <button class="modal-close" (click)="cerrarModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-section">
+          <h4>📋 Información General</h4>
+          <div class="modal-info-grid">
+            <div class="modal-info-item">
+              <span class="label">Asignatura:</span>
+              <span class="value">{{ tareaSeleccionada?.asignaturaId?.nombre || 'Sin asignatura' }}</span>
+            </div>
+            <div class="modal-info-item">
+              <span class="label">Estado:</span>
+              <span class="value">
+                <span class="badge" [class.activa]="tareaSeleccionada?.activa" [class.inactiva]="!tareaSeleccionada?.activa">
+                  {{ tareaSeleccionada?.activa ? '✅ Activa' : '⏸️ Inactiva' }}
+                </span>
+              </span>
+            </div>
+            <div class="modal-info-item">
+              <span class="label">Fecha límite:</span>
+              <span class="value">{{ tareaSeleccionada?.fechaLimite | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="modal-info-item">
+              <span class="label">Creada:</span>
+              <span class="value">{{ tareaSeleccionada?.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== NUEVO: OBJETIVOS EN MODAL ===== -->
+        <div class="modal-section" *ngIf="tareaSeleccionada?.objetivos">
+          <h4>🎯 Objetivos</h4>
+          <div class="modal-text-box"><p>{{ tareaSeleccionada?.objetivos }}</p></div>
+        </div>
+
+        <!-- ===== NUEVO: INSTRUCCIONES EN MODAL ===== -->
+        <div class="modal-section" *ngIf="tareaSeleccionada?.instrucciones">
+          <h4>📌 Instrucciones</h4>
+          <div class="modal-text-box"><p>{{ tareaSeleccionada?.instrucciones }}</p></div>
+        </div>
+
+        <!-- ===== NUEVO: DOCUMENTO FUENTE EN MODAL ===== -->
+        <div class="modal-section" *ngIf="tareaSeleccionada?.documentoFuente?.nombre">
+          <h4>📎 Documento Fuente</h4>
+          <a [href]="'http://localhost:3000' + tareaSeleccionada.documentoFuente.archivoUrl" target="_blank">
+            {{ tareaSeleccionada.documentoFuente.nombre }}
+          </a>
+        </div>
+
+        <div class="modal-section">
+          <h4>📝 Texto Original</h4>
+          <div class="modal-text-box">
+            <p>{{ tareaSeleccionada?.textoOriginal }}</p>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <h4>📋 Rúbrica de Evaluación</h4>
+          <div class="modal-rubrica">
+            <div *ngFor="let c of tareaSeleccionada?.rubrica?.criterios" class="modal-criterio">
+              <span class="criterio-nombre">{{ c.nombre }}</span>
+              <span class="criterio-porcentaje">{{ c.porcentaje }}%</span>
+              <span class="criterio-descripcion">{{ c.descripcion }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <h4>👨‍🏫 Creado por</h4>
+          <div class="modal-docente">
+            <div class="docente-avatar">👤</div>
+            <div class="docente-info">
+              <strong>{{ tareaSeleccionada?.docenteId?.nombre || 'Docente' }}</strong>
+              <span>{{ tareaSeleccionada?.docenteId?.email || '' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-close-modal" (click)="cerrarModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================== -->
+  <!-- ===== MODAL PDF - DATOS EXTRAÍDOS DEL ARCHIVO ===== -->
+  <!-- ====================================================== -->
+  <div *ngIf="modalPDFAbierto" class="modal-overlay" (click)="cerrarModalFondo($event)">
+    <div class="modal-container modal-pdf-container">
+      <div class="modal-header">
+        <h2>📄 Datos extraídos del archivo</h2>
+        <button class="modal-close" (click)="cerrarModalPDF()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Título de la tarea</label>
+            <input
+              [(ngModel)]="datosPDF.titulo"
+              placeholder="Título extraído"
+              class="form-control"
+              [readonly]="!modoEdicionPDF"
+              [class.editable]="modoEdicionPDF"
+            >
+          </div>
+          <div class="form-group">
+            <label>Asignatura</label>
+            <select [(ngModel)]="asignaturaSeleccionadaPDF" class="form-control" [disabled]="!modoEdicionPDF">
+              <option value="">Seleccionar asignatura...</option>
+              <option *ngFor="let a of asignaturas" [value]="a._id">
+                {{ a.nombre }}
+              </option>
+            </select>
+            <small *ngIf="!modoEdicionPDF && asignaturaSeleccionadaPDF" class="hint-info">
+              ✅ Asignatura detectada automáticamente
+            </small>
+          </div>
+          <div class="form-group">
+            <label>Fecha límite</label>
+            <input
+              [(ngModel)]="datosPDF.fechaLimite"
+              type="date"
+              class="form-control"
+              [readonly]="!modoEdicionPDF"
+              [class.editable]="modoEdicionPDF"
+            >
+          </div>
+        </div>
+
+        <!-- ===== NUEVO: OBJETIVOS EN MODAL PDF ===== -->
+        <div class="form-row" style="margin-top: 10px;">
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>Objetivos de la tarea</label>
+            <textarea
+              [(ngModel)]="datosPDF.objetivos"
+              placeholder="Objetivos extraídos..."
+              class="form-control textarea"
+              rows="2"
+              [readonly]="!modoEdicionPDF"
+              [class.editable]="modoEdicionPDF"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- ===== NUEVO: INSTRUCCIONES EN MODAL PDF ===== -->
+        <div class="form-row" style="margin-top: 10px;">
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>Instrucciones para el estudiante</label>
+            <textarea
+              [(ngModel)]="datosPDF.instrucciones"
+              placeholder="Instrucciones extraídas..."
+              class="form-control textarea"
+              rows="2"
+              [readonly]="!modoEdicionPDF"
+              [class.editable]="modoEdicionPDF"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-top: 10px;">
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>Texto original a resumir</label>
+            <textarea
+              [(ngModel)]="datosPDF.textoOriginal"
+              placeholder="Texto extraído..."
+              class="form-control textarea"
+              rows="4"
+              [readonly]="!modoEdicionPDF"
+              [class.editable]="modoEdicionPDF"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="rubrica-section" style="margin-top: 10px;">
+          <div class="rubrica-header">
+            <h4>📋 Rúbrica de Evaluación</h4>
+            <span class="rubrica-badge">{{ datosPDF.rubrica.criterios.length }} criterios</span>
+          </div>
+
+          <div *ngFor="let criterio of datosPDF.rubrica.criterios; let i = index" class="criterio-row">
+            <div class="criterio-field">
+              <label>Criterio</label>
+              <input
+                [(ngModel)]="criterio.nombre"
+                placeholder="Nombre del criterio"
+                class="form-control"
+                [readonly]="!modoEdicionPDF"
+                [class.editable]="modoEdicionPDF"
+              >
+            </div>
+            <div class="criterio-field criterio-porcentaje">
+              <label>%</label>
+              <input
+                [(ngModel)]="criterio.porcentaje"
+                placeholder="%"
+                type="number"
+                class="form-control"
+                [readonly]="!modoEdicionPDF"
+                [class.editable]="modoEdicionPDF"
+              >
+            </div>
+            <div class="criterio-field criterio-descripcion">
+              <label>Descripción</label>
+              <input
+                [(ngModel)]="criterio.descripcion"
+                placeholder="Descripción del criterio"
+                class="form-control"
+                [readonly]="!modoEdicionPDF"
+                [class.editable]="modoEdicionPDF"
+              >
+            </div>
+            <button *ngIf="modoEdicionPDF" class="btn-delete-criterio" (click)="eliminarCriterioPDF(i)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+
+          <button *ngIf="modoEdicionPDF" class="btn-secondary" (click)="agregarCriterioPDF()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Agregar Criterio
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-footer modal-pdf-footer">
+        <div class="modal-pdf-actions">
+          <ng-container *ngIf="!modoEdicionPDF">
+            <button class="btn-edit-pdf" (click)="activarEdicionPDF()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+              Editar
+            </button>
+            <button class="btn-primary" (click)="enviarTareaDesdePDF()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 14.66V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5.34"/>
+                <polygon points="18 2 22 6 12 16 8 16 8 12 18 2"/>
+              </svg>
+              Enviar Tarea
+            </button>
+            <button class="btn-cancel" (click)="cerrarModalPDF()">Cancelar</button>
+          </ng-container>
+
+          <ng-container *ngIf="modoEdicionPDF">
+            <button class="btn-save" (click)="cancelarEdicionPDF()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+              Cancelar Edición
+            </button>
+            <button class="btn-primary" (click)="enviarTareaDesdePDF()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 14.66V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5.34"/>
+                <polygon points="18 2 22 6 12 16 8 16 8 12 18 2"/>
+              </svg>
+              Enviar Tarea
+            </button>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

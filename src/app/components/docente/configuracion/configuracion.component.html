@@ -1,0 +1,159 @@
+<div class="page-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">⚙️ Configuración de Gemini</h1>
+      <p class="page-description">Configura tu API Key de Gemini para personalizar las calificaciones con IA</p>
+    </div>
+  </div>
+
+  <!-- Estado actual -->
+  <div class="card status-card">
+    <div class="status-header">
+      <h3>📊 Estado de tu configuración</h3>
+    </div>
+    <div class="status-grid">
+      <div class="status-item">
+        <span class="status-label">Docente</span>
+        <span class="status-value">{{ nombre }}</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Email</span>
+        <span class="status-value">{{ email }}</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">API Key</span>
+        <span class="status-value" [class.active]="tieneApiKey" [class.inactive]="!tieneApiKey">
+          {{ tieneApiKey ? '✅ Configurada' : '❌ No configurada' }}
+        </span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Modelo Actual</span>
+        <span class="status-value">{{ modeloSeleccionado }}</span>
+      </div>
+    </div>
+    <div *ngIf="apiKeyPreview" class="api-preview">
+      <span class="preview-label">Clave actual:</span>
+      <span class="preview-key">{{ apiKeyPreview }}</span>
+    </div>
+  </div>
+
+  <!-- Formulario de configuración -->
+  <div class="card">
+    <div class="card-header">
+      <h3>🔑 Configurar API Key de Gemini</h3>
+      <span class="card-badge">Requerido</span>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group full-width">
+        <label>API Key de Gemini</label>
+        <div class="input-with-actions">
+          <input
+            type="password"
+            [(ngModel)]="apiKey"
+            placeholder="Ingresa tu API Key de Gemini"
+            class="form-control"
+            [class.has-key]="tieneApiKey"
+          >
+          <button
+            *ngIf="tieneApiKey"
+            class="btn-delete-key"
+            (click)="eliminarApiKey()"
+            title="Eliminar API Key"
+          >
+            ✕
+          </button>
+        </div>
+        <small class="hint">
+          💡 Obtén tu API Key en
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">
+            Google AI Studio
+          </a>
+        </small>
+        <small *ngIf="tieneApiKey" class="hint success">
+          ✅ Ya tienes una API Key configurada. Ingresa una nueva para actualizarla o haz clic en ✕ para eliminarla.
+        </small>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group full-width">
+        <label>Modelo de Gemini</label>
+        <select [(ngModel)]="modeloSeleccionado" class="form-control">
+          <option *ngFor="let m of modelosGemini" [value]="m.value">
+            {{ m.label }}
+          </option>
+        </select>
+        <small class="hint">
+          💡 Recomendamos usar "Gemini 1.5 Flash" para la mayoría de los casos. "Pro" ofrece mejores resultados pero tiene costo.
+        </small>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-primary" (click)="guardarConfiguracion()" [disabled]="loading">
+        <span *ngIf="!loading">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          Guardar Configuración
+        </span>
+        <span *ngIf="loading" class="loading-spinner-text">
+          <span class="spinner-small"></span>
+          Guardando...
+        </span>
+      </button>
+
+      <button class="btn-test" (click)="probarConexion()" [disabled]="loading || (!tieneApiKey && !apiKey)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        Probar Conexión
+      </button>
+    </div>
+
+    <!-- Mensaje -->
+    <div *ngIf="mensaje" class="mensaje" [class.error]="mensajeError">
+      <span class="mensaje-icon">{{ mensajeError ? '❌' : '✅' }}</span>
+      {{ mensaje }}
+    </div>
+  </div>
+
+  <!-- Información de ayuda -->
+  <div class="card help-card">
+    <div class="card-header">
+      <h3>💡 ¿Cómo obtener tu API Key de Gemini?</h3>
+    </div>
+    <div class="help-content">
+      <ol>
+        <li>
+          Ve a
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">
+            Google AI Studio
+          </a>
+        </li>
+        <li>Inicia sesión con tu cuenta de Google</li>
+        <li>Haz clic en "Get API Key" o "Crear API Key"</li>
+        <li>Copia la clave generada (ej: AIzaSy...)</li>
+        <li>Pégala en el campo de arriba y guarda</li>
+      </ol>
+      <div class="help-note">
+        <span class="note-icon">🔒</span>
+        <p>
+          <strong>Nota de seguridad:</strong> Tu API Key se almacena de forma segura en el servidor
+          y solo se usa para las calificaciones que realices. Nunca se comparte con otros usuarios.
+        </p>
+      </div>
+      <div class="help-note warning">
+        <span class="note-icon">⚠️</span>
+        <p>
+          <strong>Importante:</strong> Si no configuras tu propia API Key, el sistema usará
+          la clave por defecto (limitada). Para mejor rendimiento, te recomendamos configurar la tuya.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

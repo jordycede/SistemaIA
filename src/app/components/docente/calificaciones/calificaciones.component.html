@@ -1,0 +1,435 @@
+<div class="page-container">
+  <!-- Header con título, descripción, fecha y notificaciones -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Calificación de Tareas</h1>
+      <p class="page-description">Evalúa los resúmenes de tus estudiantes de forma individual o masiva</p>
+    </div>
+    <div class="header-right">
+      <div class="header-info-group">
+        <div class="header-date">
+          <span class="date-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </span>
+          <span class="date-text">{{ fechaActual }}</span>
+        </div>
+        <div class="header-notifications">
+          <span class="notif-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+          </span>
+          <span class="notif-badge">3</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TABS ===== -->
+  <div class="tabs-container">
+    <button
+      class="tab-btn"
+      [class.active]="tabActivo === 'individual'"
+      (click)="cambiarTab('individual')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      Calificación Individual
+    </button>
+    <button
+      class="tab-btn"
+      [class.active]="tabActivo === 'masiva'"
+      (click)="cambiarTab('masiva')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      Calificación Masiva
+    </button>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- ===== TAB: CALIFICACIÓN INDIVIDUAL ===== -->
+  <!-- ========================================== -->
+  <div *ngIf="tabActivo === 'individual'">
+    <!-- Selección de Tarea -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📝 Seleccionar Tarea</h3>
+        <span class="card-badge">{{ tareas.length }}</span>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex: 1;">
+          <label>Elige la tarea a evaluar</label>
+          <select [(ngModel)]="tareaSeleccionadaIndividual" (change)="onTareaSeleccionadaIndividual()" class="form-control">
+            <option value="">Seleccionar tarea...</option>
+            <option *ngFor="let t of tareas" [value]="t._id">
+              {{ t.titulo }} ({{ t.asignaturaId?.nombre }})
+            </option>
+          </select>
+        </div>
+        <!-- Botón exportar notas -->
+        <div class="form-group btn-export-wrapper">
+          <label>&nbsp;</label>
+          <button class="btn-export" (click)="exportarNotas()" [disabled]="!tareaSeleccionadaIndividual || loading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Exportar Notas
+          </button>
+        </div>
+      </div>
+      <div *ngIf="tareaSeleccionadaIndividual && entregas.length === 0 && !loading" class="empty-state small">
+        <span class="empty-icon">📭</span>
+        <p>No hay entregas para esta tarea</p>
+      </div>
+    </div>
+
+    <!-- Selección de Estudiante -->
+    <div *ngIf="tareaSeleccionadaIndividual && entregas.length > 0" class="card">
+      <div class="card-header">
+        <h3>👨‍🎓 Seleccionar Estudiante</h3>
+        <span class="card-badge">{{ estudiantes.length }}</span>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex: 1;">
+          <label>Elige el estudiante a evaluar</label>
+          <select [(ngModel)]="estudianteSeleccionado" (change)="onEstudianteSeleccionado()" class="form-control">
+            <option value="">Seleccionar estudiante...</option>
+            <option *ngFor="let e of estudiantes" [value]="e._id">
+              {{ e.nombre }} ({{ e.email }})
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumen del Estudiante -->
+    <div *ngIf="estudianteSeleccionado && resumen" class="card">
+      <div class="card-header">
+        <h3>📄 Entrega del Estudiante</h3>
+        <span *ngIf="archivoSeleccionado" class="archivo-badge">
+          📎 {{ archivoSeleccionado }}
+        </span>
+      </div>
+
+      <!-- ========== NUEVO: visor de documento en vez de texto plano ========== -->
+
+      <!-- CASO 1: Entregó con archivo (PDF o Word) -->
+      <div *ngIf="archivoUrlSeleccionado">
+
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+          <a [href]="getUrlArchivo(archivoUrlSeleccionado)" target="_blank" download class="btn-secondary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Descargar
+          </a>
+        </div>
+
+        <!-- Visor embebido: PDF -->
+        <div *ngIf="esPDF(archivoSeleccionado)" style="border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
+          <iframe
+            [src]="getUrlSeguraIframe(archivoUrlSeleccionado)"
+            width="100%"
+            height="600"
+            style="border: none; display: block;">
+          </iframe>
+        </div>
+
+        <!-- Word: no se puede previsualizar embebido -->
+        <div *ngIf="esWord(archivoSeleccionado)" class="empty-state small" style="border: 1px solid #ddd; border-radius: 8px;">
+          <span class="empty-icon">📄</span>
+          <p>Los archivos Word no se pueden previsualizar directamente. Usa el botón "Descargar" de arriba.</p>
+        </div>
+
+      </div>
+
+      <!-- CASO 2: Entregó solo texto manual -->
+      <div *ngIf="!archivoUrlSeleccionado" class="resumen-box">
+        <p>{{ resumen }}</p>
+      </div>
+      <!-- =================================================================== -->
+
+      <div class="form-actions">
+        <button class="btn-primary" (click)="calificarIndividual()" [disabled]="loading">
+          <span *ngIf="!loading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+            Calificar con IA
+          </span>
+          <span *ngIf="loading" class="loading-spinner-text">
+            <span class="spinner-small"></span>
+            Evaluando...
+          </span>
+        </button>
+      </div>
+
+      <!-- Resultados de la IA -->
+      <div *ngIf="mostrarResultados && resultadoEvaluacion" class="resultado-card" style="margin-top: 20px;">
+        <div class="resultado-header">
+          <h3>📊 Resultado de la Evaluación con IA</h3>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="badge-success">Completado</span>
+            <button class="btn-secondary" (click)="descargarInformeIndividual()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Descargar Informe Individual
+            </button>
+          </div>
+        </div>
+
+        <div class="nota-final">
+          <span class="nota-numero">{{ resultadoEvaluacion.nota }}</span>
+          <span class="nota-max">/ 10</span>
+        </div>
+
+        <!-- Desglose por Criterio -->
+        <div class="detalle-criterios">
+          <h4>📋 Desglose por Criterio</h4>
+          <div *ngFor="let c of resultadoEvaluacion.detalleCriterios" class="criterio-item">
+            <div class="criterio-item-header">
+              <span class="criterio-nombre">{{ c.criterio }}</span>
+              <span class="criterio-puntuacion">{{ c.puntuacion }} / {{ c.maximo }}</span>
+            </div>
+            <div class="criterio-bar">
+              <div class="criterio-progreso" [style.width.%]="(c.puntuacion / c.maximo) * 100"></div>
+            </div>
+            <p *ngIf="c.comentario" class="criterio-comentario">💬 {{ c.comentario }}</p>
+          </div>
+        </div>
+
+        <!-- Fortalezas y Mejoras -->
+        <div class="result-grid">
+          <div class="fortalezas">
+            <h4>✅ Fortalezas</h4>
+            <ul>
+              <li *ngFor="let f of resultadoEvaluacion.fortalezas">✔️ {{ f }}</li>
+            </ul>
+          </div>
+
+          <div class="mejoras">
+            <h4>⚠️ Áreas de Mejora</h4>
+            <ul>
+              <li *ngFor="let m of resultadoEvaluacion.mejoras">📌 {{ m }}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="recomendacion">
+          <h4>💡 Recomendación</h4>
+          <p>{{ resultadoEvaluacion.recomendacion }}</p>
+        </div>
+      </div>
+
+      <div *ngIf="mensajeErrorIndividual" class="error-message">
+        <span class="error-icon">⚠️</span>
+        {{ mensajeErrorIndividual }}
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- ===== TAB: CALIFICACIÓN MASIVA ===== -->
+  <!-- ========================================== -->
+  <div *ngIf="tabActivo === 'masiva'">
+    <!-- Selección de Tarea -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📝 Seleccionar Tarea</h3>
+        <span class="card-badge">{{ tareas.length }}</span>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex: 1;">
+          <label>Elige la tarea a evaluar</label>
+          <select [(ngModel)]="tareaSeleccionadaMasiva" class="form-control">
+            <option value="">Seleccionar tarea...</option>
+            <option *ngFor="let t of tareas" [value]="t._id">
+              {{ t.titulo }} ({{ t.asignaturaId?.nombre }})
+            </option>
+          </select>
+        </div>
+        <!-- ========== NUEVO: Botón descargar entregas en ZIP ========== -->
+        <div class="form-group btn-export-wrapper">
+          <label>&nbsp;</label>
+          <button class="btn-secondary" (click)="descargarEntregasZip()" [disabled]="!tareaSeleccionadaMasiva || descargandoEntregas">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span *ngIf="!descargandoEntregas">Descargar Entregas (ZIP)</span>
+            <span *ngIf="descargandoEntregas">Descargando...</span>
+          </button>
+        </div>
+        <!-- =============================================================== -->
+        <!-- Botón exportar notas -->
+        <div class="form-group btn-export-wrapper">
+          <label>&nbsp;</label>
+          <button class="btn-export" (click)="exportarNotas()" [disabled]="!tareaSeleccionadaMasiva || loading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Exportar Notas
+          </button>
+        </div>
+      </div>
+      <small style="display: block; margin-top: 8px; color: #666;">
+        📦 "Descargar Entregas" genera un ZIP con los archivos de todos los estudiantes que aún no han sido calificados en esta tarea — luego solo arrástralo abajo para calificarlos en lote.
+      </small>
+    </div>
+
+    <!-- Subir ZIP -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📎 Subir Archivo ZIP</h3>
+        <span class="card-badge" *ngIf="nombreArchivo">✅ Archivo cargado</span>
+      </div>
+      <div class="upload-area" (dragover)="$event.preventDefault()" (drop)="onDropMasivo($event)">
+        <input
+          type="file"
+          id="fileInputMasivo"
+          accept=".zip"
+          (change)="onFileSelected($event)"
+          style="display: none;"
+        >
+        <label for="fileInputMasivo" class="upload-label">
+          <span class="upload-icon">📦</span>
+          <p *ngIf="!nombreArchivo">Arrastra o haz clic para seleccionar un ZIP</p>
+          <p *ngIf="nombreArchivo" class="file-name">✅ {{ nombreArchivo }}</p>
+          <small>Acepta TXT, PDF y Word. La IA identifica automáticamente a qué estudiante corresponde cada archivo, aunque el nombre no coincida exactamente.</small>
+        </label>
+      </div>
+    </div>
+
+    <!-- Botón de calificación -->
+    <div class="card">
+      <div class="form-actions">
+        <button
+          class="btn-primary"
+          (click)="calificarMasiva()"
+          [disabled]="loading || !tareaSeleccionadaMasiva || !archivoZip"
+        >
+          <span *ngIf="!loading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+            Calificar Todos
+          </span>
+          <span *ngIf="loading" class="loading-spinner-text">
+            <span class="spinner-small"></span>
+            Evaluando...
+          </span>
+        </button>
+      </div>
+      <div *ngIf="mensaje" class="mensaje" [class.error]="mensajeError">
+        <span class="mensaje-icon">{{ mensajeError ? '⚠️' : '✅' }}</span>
+        {{ mensaje }}
+      </div>
+    </div>
+
+    <!-- Resultados Masivos -->
+    <div *ngIf="mostrarResultadosMasivos && resultadosMasivos.length > 0" class="card resultados-card">
+      <div class="resultados-header">
+        <div class="header-left">
+          <h3>📊 Resultados de la Calificación Masiva</h3>
+          <span class="resultados-count">{{ resultadosMasivos.length }} estudiantes evaluados</span>
+        </div>
+        <button class="btn-secondary" (click)="descargarReporteMasivo()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Descargar Reporte
+        </button>
+      </div>
+
+      <div class="tabla-container">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Estudiante</th>
+              <th>Archivo</th>
+              <th>Nota</th>
+              <th>Fortalezas</th>
+              <th>Áreas de Mejora</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of resultadosMasivos; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td><strong>{{ r.estudianteNombre }}</strong></td>
+              <td><span class="archivo-nombre">{{ r.nombreArchivo || 'Manual' }}</span></td>
+              <td>
+                <span class="nota-badge" [class.aprobado]="r.nota >= 7" [class.reprobado]="r.nota < 7">
+                  {{ r.nota | number:'1.1-1' }}/10
+                </span>
+              </td>
+              <td>
+                <ul *ngIf="r.fortalezas?.length">
+                  <li *ngFor="let f of r.fortalezas">{{ f }}</li>
+                </ul>
+                <span *ngIf="!r.fortalezas?.length" class="sin-datos">—</span>
+              </td>
+              <td>
+                <ul *ngIf="r.mejoras?.length">
+                  <li *ngFor="let m of r.mejoras">{{ m }}</li>
+                </ul>
+                <span *ngIf="!r.mejoras?.length" class="sin-datos">—</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="resumen-estadisticas">
+        <div class="stat-item">
+          <span class="stat-label">Total Evaluados</span>
+          <span class="stat-value">{{ resultadosMasivos.length }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Promedio General</span>
+          <span class="stat-value">{{ calcularPromedio() | number:'1.1-1' }}</span>
+        </div>
+        <div class="stat-item success">
+          <span class="stat-label">✅ Aprobados</span>
+          <span class="stat-value">{{ contarAprobados() }}</span>
+        </div>
+        <div class="stat-item danger">
+          <span class="stat-label">❌ Reprobados</span>
+          <span class="stat-value">{{ contarReprobados() }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Evaluando con Inteligencia Artificial...</p>
+      <span class="loading-sub">Por favor espera, esto puede tomar unos segundos</span>
+    </div>
+  </div>
+</div>

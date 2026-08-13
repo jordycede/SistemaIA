@@ -1,0 +1,77 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">⚙️ Configuración del Sistema</h1>
+      <p class="page-description">Define la API Key de Gemini por defecto, usada cuando un docente no tiene la suya propia</p>
+    </div>
+  </div>
+
+  <div class="card status-card">
+    <div class="status-header">
+      <h3>📊 Estado actual</h3>
+    </div>
+    <div class="status-grid">
+      <div class="status-item">
+        <span class="status-label">API Key por defecto</span>
+        <span class="status-value" [class.active]="tieneApiKey" [class.inactive]="!tieneApiKey">
+          {{ tieneApiKey ? '✅ Configurada' : '❌ No configurada' }}
+        </span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Modelo por defecto</span>
+        <span class="status-value">{{ modeloSeleccionado }}</span>
+      </div>
+    </div>
+    <div *ngIf="apiKeyPreview" class="api-preview">
+      <span class="preview-label">Clave actual:</span>
+      <span class="preview-key">{{ apiKeyPreview }}</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>🔑 API Key de Gemini por defecto</h3>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group full-width">
+        <label>API Key</label>
+        <div class="input-with-actions">
+          <input
+            type="password"
+            [(ngModel)]="apiKey"
+            placeholder="Ingresa la API Key por defecto del sistema"
+            class="form-control"
+          >
+          <button *ngIf="tieneApiKey" class="btn-delete-key" (click)="eliminarApiKey()" title="Eliminar">✕</button>
+        </div>
+        <small class="hint">
+          💡 Esta clave se usa automáticamente para cualquier docente que no haya configurado su propia API Key.
+        </small>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group full-width">
+        <label>Modelo de Gemini por defecto</label>
+        <select [(ngModel)]="modeloSeleccionado" class="form-control">
+          <option *ngFor="let m of modelosGemini" [value]="m.value">{{ m.label }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-primary" (click)="guardarConfiguracion()" [disabled]="loading">
+        <span *ngIf="!loading">Guardar Configuración</span>
+        <span *ngIf="loading" class="loading-spinner-text">
+          <span class="spinner-small"></span> Guardando...
+        </span>
+      </button>
+    </div>
+
+    <div *ngIf="mensaje" class="mensaje" [class.error]="mensajeError">
+      <span class="mensaje-icon">{{ mensajeError ? '❌' : '✅' }}</span>
+      {{ mensaje }}
+    </div>
+  </div>
+</div>

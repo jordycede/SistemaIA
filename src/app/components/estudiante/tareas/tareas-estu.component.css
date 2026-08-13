@@ -1,0 +1,684 @@
+/* ===== PAGE CONTAINER ===== */
+.page-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 4px;
+}
+
+/* ===== PAGE HEADER ===== */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0 4px;
+}
+
+.header-content {
+  flex: 1;
+  min-width: 200px;
+}
+
+.page-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #1a2a3a;
+  margin: 0 0 4px 0;
+  letter-spacing: -0.3px;
+}
+
+.page-title::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 24px;
+  background: #c9a84c;
+  border-radius: 4px;
+  margin-right: 12px;
+  vertical-align: middle;
+}
+
+.page-description {
+  color: #8a9aa8;
+  font-size: 0.9rem;
+  margin: 0 0 0 16px;
+  font-weight: 400;
+}
+
+/* ===== HEADER RIGHT - FECHA Y NOTIFICACIONES ===== */
+.header-right {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.header-info-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+
+.header-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #6a7a88;
+  font-size: 0.8rem;
+  padding: 6px 14px;
+  background: #f5f6f8;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.date-icon {
+  color: #aab3c0;
+  display: flex;
+  align-items: center;
+}
+
+.date-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+}
+
+.date-text {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.header-notifications {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f6f8;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.header-notifications:hover {
+  background: #eef0f2;
+}
+
+.notif-icon {
+  color: #8a9aa8;
+  display: flex;
+  align-items: center;
+}
+
+.notif-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  background: #c0392b;
+  color: white;
+  font-size: 0.55rem;
+  font-weight: 700;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid white;
+  animation: pulse-badge 2s ease-in-out infinite;
+}
+
+@keyframes pulse-badge {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* ===== ESTADOS DE CARGA ===== */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  gap: 16px;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #eef0f2;
+  border-top-color: #c9a84c;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-state p {
+  color: #8a9aa8;
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* ===== ESTADO VACÍO ===== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  gap: 8px;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #eef0f2;
+}
+
+.empty-icon {
+  font-size: 3.5rem;
+  opacity: 0.4;
+}
+
+.empty-state p {
+  color: #8a9aa8;
+  font-size: 1.1rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.empty-sub {
+  color: #b0bcc8;
+  font-size: 0.9rem;
+}
+
+/* ===== TAREAS GRID ===== */
+.tareas-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ===== TARJETA DE TAREA ===== */
+.tarea-card {
+  background: white;
+  border-radius: 16px;
+  padding: 24px 28px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.02);
+  border: 1px solid #eef0f2;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tarea-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.tarea-card.vencida {
+  border-left: 4px solid #c0392b;
+}
+
+.tarea-card.vencida .tarea-header h3 {
+  color: #c0392b;
+}
+
+.tarea-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+
+.tarea-titulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tarea-icon {
+  font-size: 1.4rem;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0f2f5;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.tarea-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1a2a3a;
+}
+
+.badge {
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badge.activa {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.badge.inactiva {
+  background: #fef0ee;
+  color: #c0392b;
+}
+
+/* ===== INFORMACIÓN DE TAREA ===== */
+.tarea-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 24px;
+  margin-bottom: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #f0f2f5;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.info-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #8a9aa8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.info-value {
+  font-size: 0.9rem;
+  color: #1a2a3a;
+  font-weight: 500;
+}
+
+.info-value.vencida {
+  color: #c0392b;
+}
+
+.vencida-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #c0392b;
+  margin-left: 8px;
+}
+
+/* ===== DESCRIPCIÓN ===== */
+.tarea-descripcion {
+  margin-bottom: 16px;
+}
+
+.tarea-descripcion p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #4a5a68;
+  line-height: 1.5;
+}
+
+/* ===== FOOTER DE TAREA ===== */
+.tarea-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.tarea-estado {
+  display: flex;
+  align-items: center;
+}
+
+.estado-entregado {
+  font-size: 0.85rem;
+  color: #2e7d32;
+  font-weight: 500;
+  padding: 4px 12px;
+  background: #e8f5e9;
+  border-radius: 20px;
+}
+
+/* ===== BOTÓN PRIMARIO ===== */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  background: #1a2a3a;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: inherit;
+  box-shadow: 0 2px 10px rgba(26, 42, 58, 0.15);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #0f1f2f;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(26, 42, 58, 0.2);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary svg {
+  stroke: currentColor;
+}
+
+/* ===== ESTADOS DE TAREA ===== */
+.estado-pendiente {
+  font-size: 0.85rem;
+  color: #e65100;
+  font-weight: 500;
+  padding: 4px 12px;
+  background: #fff3e0;
+  border-radius: 20px;
+}
+
+.estado-no-disponible {
+  font-size: 0.85rem;
+  color: #9aa8b6;
+  font-weight: 500;
+  padding: 4px 12px;
+  background: #f0f2f5;
+  border-radius: 20px;
+}
+
+.estado-entregado {
+  font-size: 0.85rem;
+  color: #2e7d32;
+  font-weight: 500;
+  padding: 4px 12px;
+  background: #e8f5e9;
+  border-radius: 20px;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .page-container {
+    padding: 0 8px;
+    padding-left: 52px !important;
+    padding-right: 12px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 0 4px;
+  }
+
+  .page-title {
+    font-size: 1.3rem;
+  }
+
+  .page-title::before {
+    height: 20px;
+    margin-right: 10px;
+  }
+
+  .page-description {
+    font-size: 0.85rem;
+    margin-left: 14px;
+  }
+
+  .header-right {
+    width: 100%;
+  }
+
+  .header-info-group {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .header-date {
+    font-size: 0.7rem;
+    padding: 4px 12px;
+  }
+
+  .header-notifications {
+    width: 34px;
+    height: 34px;
+  }
+
+  .notif-badge {
+    width: 16px;
+    height: 16px;
+    font-size: 0.5rem;
+  }
+
+  .tarea-card {
+    padding: 18px 18px;
+  }
+
+  .tarea-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .tarea-info {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .tarea-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tarea-estado {
+    justify-content: center;
+  }
+
+  .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .empty-state {
+    padding: 40px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-container {
+    padding: 0 2px;
+    padding-left: 44px !important;
+    padding-right: 8px;
+  }
+
+  .page-title {
+    font-size: 1.1rem;
+  }
+
+  .page-title::before {
+    height: 16px;
+    margin-right: 8px;
+  }
+
+  .page-description {
+    font-size: 0.8rem;
+    margin-left: 10px;
+  }
+
+  .header-date {
+    font-size: 0.65rem;
+    padding: 4px 10px;
+  }
+
+  .header-notifications {
+    width: 30px;
+    height: 30px;
+  }
+
+  .notif-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .notif-badge {
+    width: 14px;
+    height: 14px;
+    font-size: 0.45rem;
+  }
+
+  .tarea-card {
+    padding: 14px 14px;
+    border-radius: 12px;
+  }
+
+  .tarea-header h3 {
+    font-size: 1rem;
+  }
+
+  .tarea-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 1.1rem;
+  }
+
+  .info-value {
+    font-size: 0.85rem;
+  }
+
+  .badge {
+    font-size: 0.65rem;
+    padding: 3px 10px;
+  }
+
+  .btn-primary {
+    font-size: 0.85rem;
+    padding: 8px 16px;
+  }
+
+  .empty-state {
+    padding: 30px 16px;
+  }
+
+  .empty-icon {
+    font-size: 2.5rem;
+  }
+
+  .empty-state p {
+    font-size: 0.95rem;
+  }
+
+  .empty-sub {
+    font-size: 0.8rem;
+  }
+
+  .loading-state {
+    padding: 40px 16px;
+  }
+
+  .spinner {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (max-width: 360px) {
+  .page-container {
+    padding-left: 40px !important;
+  }
+
+  .page-title {
+    font-size: 1rem;
+  }
+
+  .page-description {
+    font-size: 0.75rem;
+  }
+
+  .tarea-card {
+    padding: 10px 10px;
+  }
+
+  .tarea-header h3 {
+    font-size: 0.9rem;
+  }
+}
+.tarea-acciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-eliminar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  background: #fef0ee;
+  color: #c0392b;
+  border: 1px solid #f5d5d0;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: inherit;
+}
+
+.btn-eliminar:hover:not(:disabled) {
+  background: #fbe1dd;
+  border-color: #eabbb4;
+}
+
+.btn-eliminar:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-eliminar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .tarea-acciones {
+    flex-direction: column-reverse;
+    width: 100%;
+  }
+
+  .btn-eliminar {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,128 @@
+<div class="dashboard-container">
+  <!-- Header con título y descripción -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-description">¡Bienvenido, {{ nombre }}!</p>
+      <p class="page-subdescription">{{ asignatura }}</p>
+    </div>
+    <div class="header-right">
+      <div class="header-info-group">
+        <div class="header-date">
+          <span class="date-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </span>
+          <span class="date-text">{{ fechaActual }}</span>
+        </div>
+        <div class="header-notifications" [routerLink]="'/estudiante/tareas'">
+          <span class="notif-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+          </span>
+          <span class="notif-badge">{{ getNotificaciones() }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mensaje de carga -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Cargando estadísticas...</p>
+  </div>
+
+  <!-- Tarjetas de estadísticas -->
+  <div class="stats-grid" *ngIf="!loading">
+    <div class="stat-card">
+      <div class="stat-icon">📝</div>
+      <div class="stat-info">
+        <h3>{{ estadisticas.totalTareas }}</h3>
+        <p>Total Tareas</p>
+      </div>
+    </div>
+
+    <div class="stat-card success">
+      <div class="stat-icon">✅</div>
+      <div class="stat-info">
+        <h3>{{ estadisticas.entregadas }}</h3>
+        <p>Entregadas</p>
+      </div>
+    </div>
+
+    <div class="stat-card warning">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-info">
+        <h3>{{ estadisticas.pendientes }}</h3>
+        <p>Pendiente</p>
+      </div>
+    </div>
+
+    <div class="stat-card primary">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-info">
+        <h3>{{ estadisticas.promedio }}</h3>
+        <p>Promedio</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progreso de tareas -->
+  <div class="progress-card" *ngIf="!loading && estadisticas.totalTareas > 0">
+    <div class="progress-header">
+      <h3>📈 Progreso de Tareas</h3>
+      <span class="progress-badge">{{ estadisticas.entregadas }}/{{ estadisticas.totalTareas }}</span>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-bar" [style.width.%]="(estadisticas.entregadas / estadisticas.totalTareas) * 100"></div>
+    </div>
+    <div class="progress-labels">
+      <span>0%</span>
+      <span>{{ ((estadisticas.entregadas / estadisticas.totalTareas) * 100) | number:'1.0-0' }}%</span>
+      <span>100%</span>
+    </div>
+  </div>
+
+  <!-- Mensaje si no hay tareas -->
+  <div *ngIf="!loading && estadisticas.totalTareas === 0" class="empty-state">
+    <span class="empty-icon">📭</span>
+    <p>No hay tareas disponibles</p>
+    <span class="empty-sub">Espera a que tu docente cree nuevas tareas</span>
+  </div>
+
+  <!-- Acciones rápidas -->
+  <div class="quick-actions" *ngIf="!loading">
+    <div class="quick-actions-header">
+      <h3>⚡ Acciones Rápidas</h3>
+      <span class="quick-badge">2</span>
+    </div>
+    <div class="actions-grid">
+      <a routerLink="/estudiante/tareas" class="action-card">
+        <span class="action-icon">📝</span>
+        <p>Ver Tareas</p>
+        <span class="action-hint" *ngIf="estadisticas.pendientes > 0">
+          Tienes {{ estadisticas.pendientes }} pendiente(s)
+        </span>
+        <span class="action-hint" *ngIf="estadisticas.pendientes === 0">
+          ¡Todas las tareas completadas! ✅
+        </span>
+      </a>
+      <a routerLink="/estudiante/resultados" class="action-card">
+        <span class="action-icon">📊</span>
+        <p>Ver Resultados</p>
+        <span class="action-hint" *ngIf="estadisticas.promedio > 0">
+          Promedio: {{ estadisticas.promedio }}
+        </span>
+        <span class="action-hint" *ngIf="estadisticas.promedio === 0">
+          Sin calificaciones aún
+        </span>
+      </a>
+    </div>
+  </div>
+</div>

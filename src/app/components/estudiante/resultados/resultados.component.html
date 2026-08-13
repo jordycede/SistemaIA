@@ -1,0 +1,173 @@
+<div class="page-container">
+  <!-- Header con título y descripción -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Mis Resultados</h1>
+      <p class="page-description">Aquí puedes ver todas tus calificaciones y retroalimentación</p>
+    </div>
+    <div class="header-right">
+      <div class="header-info-group">
+        <div class="header-date">
+          <span class="date-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </span>
+          <span class="date-text">{{ fechaActual }}</span>
+        </div>
+        <div class="header-notifications" [routerLink]="'/estudiante/tareas'">
+          <span class="notif-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+          </span>
+          <span class="notif-badge">{{ getNotificaciones() }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resumen -->
+  <div class="resumen-card" *ngIf="!loading">
+    <div class="resumen-item">
+      <span class="resumen-icon">📝</span>
+      <div class="resumen-info">
+        <span class="resumen-label">Total Entregas</span>
+        <span class="resumen-value">{{ total }}</span>
+      </div>
+    </div>
+    <div class="resumen-item">
+      <span class="resumen-icon">⭐</span>
+      <div class="resumen-info">
+        <span class="resumen-label">Promedio General</span>
+        <span class="resumen-value" [style.color]="getColorNota(promedio)">
+          {{ promedio | number:'1.1-1' }}
+        </span>
+      </div>
+    </div>
+    <div class="resumen-item">
+      <span class="resumen-icon" [ngSwitch]="getEstadoNota(promedio)">
+        <span *ngSwitchCase="'✅ Aprobado'">🎉</span>
+        <span *ngSwitchCase="'⚠️ En recuperación'">📚</span>
+        <span *ngSwitchCase="'❌ Reprobado'">💪</span>
+        <span *ngSwitchDefault>📊</span>
+      </span>
+      <div class="resumen-info">
+        <span class="resumen-label">Estado Académico</span>
+        <span class="resumen-value" [style.color]="getColorNota(promedio)">
+          {{ getEstadoNota(promedio) }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Cargando resultados...</p>
+  </div>
+
+  <!-- Lista de entregas -->
+  <div *ngIf="!loading">
+    <div *ngIf="entregas.length === 0" class="empty-state">
+      <span class="empty-icon">📭</span>
+      <p>No tienes entregas calificadas aún</p>
+      <span class="empty-sub">Realiza tus tareas y espera la calificación del docente</span>
+    </div>
+
+    <div *ngFor="let entrega of entregas" class="card entrega-card"
+         [class.expandida]="entregaSeleccionada === entrega">
+      <div class="entrega-header" (click)="verDetalle(entrega)">
+        <div class="entrega-info">
+          <div class="entrega-titulo">
+            <span class="entrega-icon">📄</span>
+            <div>
+              <h3>{{ entrega.tareaId?.titulo || 'Tarea sin título' }}</h3>
+              <span class="fecha">📅 {{ entrega.fechaEntrega | date:'dd/MM/yyyy HH:mm' }}</span>
+              <span *ngIf="entrega.nombreArchivo" class="archivo-entregado">
+                📎 {{ entrega.nombreArchivo }}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="entrega-nota" [style.color]="getColorNota(entrega.nota)">
+          <span *ngIf="entrega.nota !== null && entrega.nota !== undefined">
+            {{ entrega.nota | number:'1.1-1' }}
+            <span class="nota-max">/10</span>
+          </span>
+          <span *ngIf="entrega.nota === null || entrega.nota === undefined" class="pendiente">
+            ⏳ Pendiente
+          </span>
+        </div>
+        <span class="expand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </span>
+      </div>
+
+      <!-- Detalle expandido -->
+      <div *ngIf="entregaSeleccionada === entrega" class="entrega-detalle">
+        <hr>
+
+        <div class="detalle-grid">
+          <!-- Resumen -->
+          <div class="detalle-seccion">
+            <h4>📄 Resumen</h4>
+            <div class="resumen-texto">
+              {{ entrega.resumen || 'No hay resumen disponible' }}
+            </div>
+          </div>
+
+          <!-- Desglose por Criterio -->
+          <div class="detalle-seccion" *ngIf="entrega.detalleCriterios?.length">
+            <h4>📋 Desglose por Criterio</h4>
+            <div class="detalle-criterios">
+              <div *ngFor="let c of entrega.detalleCriterios" class="criterio-item">
+                <div class="criterio-item-header">
+                  <span class="criterio-nombre">{{ c.criterio }}</span>
+                  <span class="criterio-puntuacion-badge">
+                    {{ c.puntuacion }} / {{ c.maximo }}
+                  </span>
+                </div>
+                <div class="criterio-bar">
+                  <div class="criterio-progreso" [style.width.%]="(c.puntuacion / c.maximo) * 100"></div>
+                </div>
+                <p *ngIf="c.comentario" class="criterio-comentario">💬 {{ c.comentario }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fortalezas y Mejoras -->
+          <div class="detalle-doble">
+            <div class="detalle-seccion fortalezas-seccion" *ngIf="entrega.fortalezas?.length">
+              <h4>✅ Fortalezas</h4>
+              <ul class="fortalezas">
+                <li *ngFor="let f of entrega.fortalezas">✔️ {{ f }}</li>
+              </ul>
+            </div>
+
+            <div class="detalle-seccion mejoras-seccion" *ngIf="entrega.mejoras?.length">
+              <h4>⚠️ Áreas de Mejora</h4>
+              <ul class="mejoras">
+                <li *ngFor="let m of entrega.mejoras">📌 {{ m }}</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Recomendación -->
+          <div class="detalle-seccion" *ngIf="entrega.recomendacion">
+            <h4>💡 Recomendación</h4>
+            <div class="recomendacion">
+              {{ entrega.recomendacion }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

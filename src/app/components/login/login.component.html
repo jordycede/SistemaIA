@@ -1,0 +1,97 @@
+<div class="login-container">
+  <div class="login-card">
+    <!-- Línea dorada superior - estilo universitario -->
+    <div class="card-accent-line"></div>
+
+    <div class="login-header">
+      <div class="logo-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 12V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="12" cy="14" r="1.5" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="institution-name">Universidad</div>
+      <h1>Sistema Educativo</h1>
+      <p class="subtitle">Evaluación con Inteligencia Artificial</p>
+      <div class="header-badge">
+        <span class="badge-dot"></span>
+        Acceso Docente
+      </div>
+    </div>
+
+    <form (ngSubmit)="login()">
+      <div class="form-group">
+        <label for="email">
+          <span class="label-icon">📧</span>
+          Correo Electrónico
+        </label>
+        <div class="input-wrapper">
+          <input
+            type="email"
+            id="email"
+            class="form-control"
+            [(ngModel)]="email"
+            name="email"
+            placeholder="nombre@universidad.edu"
+            [ngClass]="{'is-invalid': error && !email}"
+            required
+          />
+          <div class="input-focus-border"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">
+          <span class="label-icon">🔐</span>
+          Contraseña
+        </label>
+        <div class="input-wrapper">
+          <input
+            type="password"
+            id="password"
+            class="form-control"
+            [(ngModel)]="password"
+            name="password"
+            placeholder="••••••••"
+            [ngClass]="{'is-invalid': error && !password}"
+            required
+          />
+          <div class="input-focus-border"></div>
+        </div>
+      </div>
+
+      <div class="form-options">
+        <label class="remember-me">
+          <input type="checkbox" />
+          <span class="checkmark"></span>
+          Recordar sesión
+        </label>
+      </div>
+
+      <!-- Alerta de error mejorada -->
+      <div *ngIf="error" class="alert alert-danger" role="alert">
+        <span class="alert-icon">⚠️</span>
+        <span>{{ error }}</span>
+      </div>
+
+      <button type="submit" class="btn-login" [disabled]="loading">
+        <span class="btn-content">
+          <span *ngIf="!loading">
+            Iniciar Sesión
+          </span>
+          <span *ngIf="loading" class="loading-spinner">
+            <span class="spinner"></span>
+            Cargando...
+          </span>
+        </span>
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <p class="footer-text">© 2026 Universidad - Todos los derechos reservados</p>
+    </div>
+  </div>
+</div>
